@@ -1,14 +1,18 @@
 import os
 import argparse
+from pathlib import Path
  
 from extract_sender_receiver import *
 from analysis import *
 from dim_red_methods import *
 from similarity_functions import *
+from project_paths import PROCESSED_DATA_DIR
 
 
 def main():
 	parser = argparse.ArgumentParser(description='Extract and analyze Ethereum transaction data')
+	parser.add_argument("--output-dir", type=Path, default=PROCESSED_DATA_DIR,
+						help="Directory for eigenvalue/eigenvector arrays, spectra, and filtered transaction CSVs (default: data/processed in this repository). Explicit output paths are used as supplied.")
 
 	parser.add_argument("-b", "--build", type = str, nargs = 3,
 						metavar =("path", "address", "output_to"), default = None,
@@ -48,7 +52,7 @@ def main():
 		construct_single_matrix(args.build[0], args.build[1], args.build[2])
 		print("Matrix constructed and outputted to", args.build[2])
 	elif args.build_folder:
-		construct_matrix(args.build_folder[0], args.build_folder[1], args.build_folder[2])
+		construct_matrix(args.build_folder[0], args.build_folder[1], args.build_folder[2], summary_folder=args.output_dir)
 		print("Folder of matrices constructed and outputted to", args.build_folder[2])
 	elif args.comp_build_folder:
 		construct_matrix_not_interest(args.comp_build_folder[0], args.comp_build_folder[1], args.comp_build_folder[2])
@@ -72,18 +76,21 @@ def main():
 				A = np.array([[int(x.decode()) if isinstance(x, bytes) else x for x in row] for row in A]).T 
 				matrices.append(A)
 		eigs, vecs = build_eig_mat(matrices, dim_red_method)
-		np.save('eig_mat.npy', eigs)
-		np.save('eig_vec.npy', vecs)
+		args.output_dir.mkdir(parents=True, exist_ok=True)
+		np.save(args.output_dir / 'eig_mat.npy', eigs)
+		np.save(args.output_dir / 'eig_vec.npy', vecs)
 
-		print("Eigenvalue matrix constructed and outputted to eig_mat.npy")
-		print("Eigenvector matrix constructed and outputted to eig_vec.npy")
+		print("Eigenvalue matrix constructed and outputted to", args.output_dir / 'eig_mat.npy')
+		print("Eigenvector matrix constructed and outputted to", args.output_dir / 'eig_vec.npy')
 	elif args.calc_weights:
 		eig_mat = np.load(args.calc_weights[0])
 		norm_or_not = args.calc_weights[1].lower() == 'norm'
-		output_to = args.calc_weights[2]
+		output_to = Path(args.calc_weights[2])
 		weights = compute_weight_norm(eig_mat) if norm_or_not else compute_weight_raw(eig_mat)
+		output_to.parent.mkdir(parents=True, exist_ok=True)
 		np.save(output_to, weights)
-		print("Weights calculated and outputted to", output_to + '.npy')
+		output_file = str(output_to) if str(output_to).endswith('.npy') else str(output_to) + '.npy'
+		print("Weights calculated and outputted to", output_file)
 		print(weights)
 	elif args.define_spectra:
 		if args.define_spectra[2] == 'mean':
@@ -102,8 +109,9 @@ def main():
 		else:
 			dim_red_method = pca
 		spectra = define_spectra(args.define_spectra[0], dim_red_method, agg_func)
-		np.save('spectra.npy', spectra)
-		print("Spectra defined and outputted to spectra.npy")
+		args.output_dir.mkdir(parents=True, exist_ok=True)
+		np.save(args.output_dir / 'spectra.npy', spectra)
+		print("Spectra defined and outputted to", args.output_dir / 'spectra.npy')
 	elif args.eros_dist:
 		A = np.genfromtxt(args.eros_dist[0], delimiter=',', dtype=np.float64, skip_header=1)
 		A = np.array([[int(x.decode()) if isinstance(x, bytes) else x for x in row] for row in A]).T 
@@ -155,15 +163,3 @@ def main():
 
 if __name__ == "__main__":
 	main()
-
-# /Users/zoeynielsen/Desktop/Ethereum Research/address-filtering/Matrices2/0x0a11142eb9db99da8112001dc2c0d52e541b198d.csv
-
-# Sample Walkthrough:
-# python3 filtering.py -h
-# python3 filtering.py -b Data/eth_transactions_2.csv 0x07401eaec10b0440104dfa39018fab3fb57aab57 Matrices
-# python3 filtering.py -bf Data/eth_transactions_2.csv Data/layerzero_sybils.csv Matrices
-# python3 filtering.py -e Matrices diffusion
-# python3 filtering.py -w eig_mat.npy not weights
-# python3 filtering.py -s Matrices diffusion mean
-# python3 filtering.py -ed Matrices/0x0c865fa6cf39c93574aba01f6be46419287f30af.csv Matrices/0x2caafafbc21f65697824f83aeae6a9b1cb2a5b9d.csv weights.npy cosine diffusion
-# python3 filtering.py -c Matrices/0x85dd4fe1122a419e14b07327424c38196065f0e5.csv spectra.npy 0.05 weights.npy cosine diffusion

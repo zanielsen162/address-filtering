@@ -138,7 +138,7 @@ def compare_distances(folder1, folder2, similarity, dim_red_1, dim_red_2, max_it
     print('Mean difference in different class:', stat.mean(difference_in_diff_pca), ', Standard deviation:', stat.stdev(difference_in_diff_pca))
     print('---------------------')
 
-# compare_distances('Matrices', 'CompareMatrices', euclidean_distance, diffusion_map, pca)
+# compare_distances('data/processed/matrices', 'data/processed/comparison_matrices', euclidean_distance, diffusion_map, pca)
 
 def classify_user(address_matrix, spectra_csv, threshold, weights, similarity, dim_red):
     A = np.genfromtxt(address_matrix, delimiter=',', dtype=np.float64, skip_header=1)

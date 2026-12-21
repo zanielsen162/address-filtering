@@ -12,7 +12,7 @@ import unittest
 import numpy as np
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(REPO_ROOT))
+sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
 from analysis import compare_distances
 from dim_red_methods import pca
@@ -48,7 +48,7 @@ class ComparisonRegressionTests(unittest.TestCase):
             for other_path, expected in ((a_path, 0.5), (b_path, 0.0)):
                 with self.subTest(other=other_path.name):
                     result = subprocess.run(
-                        [sys.executable, str(REPO_ROOT / "filtering.py"),
+                        [sys.executable, str(REPO_ROOT / "scripts" / "filtering.py"),
                          "--eros-dist", str(a_path), str(other_path),
                          str(weights_path), "cosine", "pca"],
                         cwd=REPO_ROOT, capture_output=True, text=True, timeout=30,

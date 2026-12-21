@@ -1,6 +1,8 @@
-import os
+from pathlib import Path
 import pandas as pd
 import numpy as np
+
+from project_paths import PROCESSED_DATA_DIR
 
 def construct_single_matrix(path, address, output_to):
     df = pd.read_csv(path)
@@ -37,10 +39,13 @@ def construct_single_matrix(path, address, output_to):
                 
 
     # Save to csv
-    matrix.to_csv(output_to + '/' + address + '.csv')
+    output_to = Path(output_to)
+    output_to.mkdir(parents=True, exist_ok=True)
+    matrix.to_csv(output_to / (address + '.csv'))
 
 
-def construct_matrix(path, blacklist, output_folder='Matrices'):
+def construct_matrix(path, blacklist, output_folder=PROCESSED_DATA_DIR / 'matrices',
+                     summary_folder=PROCESSED_DATA_DIR):
     df = pd.read_csv(path)
     df_blacklist = pd.read_csv(blacklist)
     blacklist = df_blacklist['ADDRESS']
@@ -49,8 +54,10 @@ def construct_matrix(path, blacklist, output_folder='Matrices'):
     interesting_receivers = df[df['to_address'].isin(blacklist)]
     block_numbers = df['block_number'].unique()
 
-    interesting_senders.to_csv('interesting_senders.csv')
-    interesting_receivers.to_csv('interesting_receivers.csv')
+    summary_folder = Path(summary_folder)
+    summary_folder.mkdir(parents=True, exist_ok=True)
+    interesting_senders.to_csv(summary_folder / 'interesting_senders.csv')
+    interesting_receivers.to_csv(summary_folder / 'interesting_receivers.csv')
 
     print('Number of interesting senders:', len(interesting_senders))
     print('Number of interesting receivers:', len(interesting_receivers))
@@ -91,13 +98,12 @@ def construct_matrix(path, blacklist, output_folder='Matrices'):
                 
 
     # Save to csv
+    output_folder = Path(output_folder)
+    output_folder.mkdir(parents=True, exist_ok=True)
     for key in matrix_dict.keys():
-        matrix_dict[key].to_csv(output_folder + '/' + key + '.csv')
+        matrix_dict[key].to_csv(output_folder / (str(key) + '.csv'))
 
-import pandas as pd
-import numpy as np
-
-def construct_matrix_not_interest(path, blacklist, output_folder='CompareMatrices'):
+def construct_matrix_not_interest(path, blacklist, output_folder=PROCESSED_DATA_DIR / 'comparison_matrices'):
     df = pd.read_csv(path)
     df_blacklist = pd.read_csv(blacklist)
     blacklist = df_blacklist['ADDRESS']
@@ -146,5 +152,7 @@ def construct_matrix_not_interest(path, blacklist, output_folder='CompareMatrice
                     continue
 
     # Save to csv
+    output_folder = Path(output_folder)
+    output_folder.mkdir(parents=True, exist_ok=True)
     for key in matrix_dict.keys():
-        matrix_dict[key].to_csv(output_folder + '/' + str(key) + '.csv')
+        matrix_dict[key].to_csv(output_folder / (str(key) + '.csv'))

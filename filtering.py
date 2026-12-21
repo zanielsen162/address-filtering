@@ -108,7 +108,7 @@ def main():
 		A = np.genfromtxt(args.eros_dist[0], delimiter=',', dtype=np.float64, skip_header=1)
 		A = np.array([[int(x.decode()) if isinstance(x, bytes) else x for x in row] for row in A]).T 
 
-		B = np.genfromtxt(args.eros_dist[0], delimiter=',', dtype=np.float64, skip_header=1)
+		B = np.genfromtxt(args.eros_dist[1], delimiter=',', dtype=np.float64, skip_header=1)
 		B = np.array([[int(x.decode()) if isinstance(x, bytes) else x for x in row] for row in B]).T 
 				
 		weights = np.load(args.eros_dist[2])

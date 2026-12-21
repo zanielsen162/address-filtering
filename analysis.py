@@ -128,7 +128,7 @@ def compare_distances(folder1, folder2, similarity, dim_red_1, dim_red_2, max_it
     for A in mat_1:
         for B in mat_2:
             difference_in_diff_diff.append(Eros(A,B,weights_diff, similarity, dim_red_1))
-            difference_in_diff_pca.append(Eros(A,B,weights_pca, similarity, dim_red_1))
+            difference_in_diff_pca.append(Eros(A,B,weights_pca, similarity, dim_red_2))
 
     print('--- Diffusion Map ---')
     print('Mean difference in same class:', stat.mean(difference_in_same_diff), ', Standard deviation:', stat.stdev(difference_in_same_diff))

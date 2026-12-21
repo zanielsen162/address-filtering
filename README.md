@@ -35,3 +35,59 @@ This repository currently contains functions to compare address activity on Ethe
 
 **Outputs:**
 - Matrices: CSV files for each address in the `CompareMatrices/` directory containing the transaction data that was not in our addresses of interest list
+
+## Reproducible CLI example
+
+From the repository root, install the Python dependencies:
+
+```bash
+python3 -m pip install numpy pandas
+```
+
+The `--eros-dist` command accepts two matrix CSV paths, a NumPy weights file,
+a similarity function, and a dimensionality-reduction method. CSV rows are
+observations and columns are features, with a header row.
+
+This example creates two small synthetic matrices in a temporary directory
+and compares them using PCA and cosine similarity. It needs no API access or
+external dataset:
+
+```bash
+python3 - <<'PY'
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import numpy as np
+
+with tempfile.TemporaryDirectory() as directory:
+    root = Path(directory)
+    a = np.array([[4, 2], [0, 2], [2, 3], [2, 1]], dtype=float)
+    b = np.array([[3, 2], [1, 2], [2, 4], [2, 0]], dtype=float)
+    for name, matrix in (("a", a), ("b", b)):
+        np.savetxt(root / f"{name}.csv", matrix, delimiter=",",
+                   header="feature_1,feature_2", comments="")
+    np.save(root / "weights.npy", np.array([0.5, 0.5]))
+    subprocess.run([sys.executable, "filtering.py", "--eros-dist",
+                    str(root / "a.csv"), str(root / "b.csv"),
+                    str(root / "weights.npy"), "cosine", "pca"], check=True)
+PY
+```
+
+Expected output:
+
+```text
+Eros distance: 0.0
+```
+
+## Regression tests
+
+Run the focused comparison tests from the repository root:
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+The tests check that the CLI compares the two supplied matrices and that
+`compare_distances` applies each chosen dimensionality-reduction method to
+both within-class and between-class comparisons.
